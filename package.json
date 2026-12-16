@@ -1,0 +1,23 @@
+{
+  "name": "opencode-minekuai-auth",
+  "version": "1.0.0",
+  "description": "Magpie 订阅插件：麦块云 Token 管理（认证、额度查询、签到、兑换）",
+  "main": "index.mjs",
+  "type": "module",
+  "scripts": {
+    "test": "python ../scripts/check_plugin.py ."
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "minekuai",
+    "magpie",
+    "deepseek",
+    "api-key"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@opencode-ai/plugin": "^0.1.0"
+  }
+}
