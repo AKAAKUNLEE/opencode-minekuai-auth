@@ -6,7 +6,7 @@
 
 | 能力 | 说明 |
 |---|---|
-| 供应商 `minekuai` | OpenAI 兼容协议，基地址 `https://minekuai.cn/v1` |
+| 供应商 `minekuai` | OpenAI 兼容协议，基地址 `https://ai-api.minekuai.cn/v1`（旧的 `https://minekuai.cn/v1` 已被平台关闭，返回 410 `endpoint_moved`） |
 | 登录方式 | ① 直接粘贴 API Key ② 手机号 + 短信验证码 ③ 手机号 + 密码（②③ 登录后自动创建一个 API Key） |
 | 用量卡片 | 今日额度（已用/上限，北京日 00:00 重置）、永久额度余额、鱼币余额、签到状态 |
 | 每日签到 | 每个北京日一次，先查状态再签，回报获得的鱼币与连续签到天数 |

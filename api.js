@@ -2,9 +2,10 @@
 // 响应包 code !== 200 或 HTTP 401 视为登录失效（与网页前端 yk() 的判定一致）。
 
 export const SITE = "https://minekuai.cn"
-export const API_BASE = `${SITE}/v1`
+// 推理基地址：2026-12 起从 minekuai.cn/v1 迁到 ai-api.minekuai.cn/v1（旧地址返回 410 endpoint_moved）。
+export const LLM_BASE = "https://ai-api.minekuai.cn/v1"
 export const CLIENT_ID = "428a8310cd442757ae699df5d894f051"
-export const UA = "opencode-minekuai-auth/1.1.0"
+export const UA = "opencode-minekuai-auth/1.1.1"
 
 export class MinekuaiError extends Error {
   constructor(code, message, extra = {}) {

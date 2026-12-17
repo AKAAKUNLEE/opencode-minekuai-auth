@@ -1,5 +1,5 @@
 // 登录：可直接粘贴网页创建的 API Key，也可用手机号（验证码 / 密码）登录后自动创建 Key。
-import { API_BASE, UA, login } from "./api.js"
+import { LLM_BASE, UA, login } from "./api.js"
 import { PROVIDER } from "./config.js"
 import { action } from "./actions.js"
 import { checkin } from "./checkin.js"
@@ -89,7 +89,7 @@ export function createAuth() {
     async loader(getAuth) {
       const auth = await getAuth()
       if (!auth || !auth.key) return {}
-      return { baseURL: API_BASE, apiKey: auth.key, headers: { "user-agent": UA } }
+      return { baseURL: LLM_BASE, apiKey: auth.key, headers: { "user-agent": UA } }
     },
 
     usage,

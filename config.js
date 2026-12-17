@@ -1,5 +1,5 @@
 // 供应商与静态模型声明。模型元数据来自 GET /app/llm/models/public 实测结果。
-import { API_BASE } from "./api.js"
+import { LLM_BASE } from "./api.js"
 
 export const PROVIDER = "minekuai"
 export const DISPLAY_NAME = "麦块云"
@@ -24,7 +24,7 @@ export async function config(cfg) {
   cfg.provider[PROVIDER] ??= {
     name: DISPLAY_NAME,
     npm: "@ai-sdk/openai-compatible",
-    api: API_BASE,
+    api: LLM_BASE,
     models: STATIC_MODELS,
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "opencode-minekuai-auth",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Magpie 订阅插件：麦块云（minekuai.cn）DeepSeek API，手机号登录自动建 Key、额度查询、每日签到、鱼币兑换",
   "main": "index.mjs",
   "type": "module",
