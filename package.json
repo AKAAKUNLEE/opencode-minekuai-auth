@@ -1,11 +1,11 @@
 {
   "name": "opencode-minekuai-auth",
-  "version": "1.0.0",
-  "description": "Magpie 订阅插件：麦块云 Token 管理（认证、额度查询、签到、兑换）",
+  "version": "1.1.0",
+  "description": "Magpie 订阅插件：麦块云（minekuai.cn）DeepSeek API，手机号登录自动建 Key、额度查询、每日签到、鱼币兑换",
   "main": "index.mjs",
   "type": "module",
   "scripts": {
-    "test": "node --check index.mjs"
+    "test": "node --check index.mjs && node --check api.js && node --check config.js && node --check auth.js && node --check usage.js && node --check checkin.js && node --check token.js && node --check actions.js && node --check provider.js"
   },
   "keywords": [
     "opencode",
@@ -15,9 +15,14 @@
     "deepseek",
     "api-key"
   ],
-  "author": "Your Name",
+  "magpie": {
+    "name": "麦块云",
+    "summary": {
+      "en": "Minekuai (minekuai.cn) DeepSeek API: sign in by phone/SMS or password to auto-create an API key, or paste an existing key. Usage card shows today's tokens, permanent balance and fish coins, with check-in, coin exchange and key actions.",
+      "zh": "麦块云（minekuai.cn）DeepSeek API：手机号验证码/密码登录后自动创建 API Key，也可直接粘贴已有 Key；用量卡片显示今日额度、永久额度与鱼币，并支持每日签到、鱼币兑换额度、新建与查看密钥。"
+    }
+  },
+  "author": "AKAAKUNLEE",
   "license": "MIT",
-  "dependencies": {
-    "@opencode-ai/plugin": "^0.1.0"
-  }
+  "homepage": "https://github.com/AKAAKUNLEE/opencode-minekuai-auth"
 }

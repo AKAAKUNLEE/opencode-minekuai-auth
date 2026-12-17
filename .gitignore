@@ -1,5 +1,3 @@
 node_modules/
 *.log
-.auth.json
-.tokens.json
-.git/
+.DS_Store

@@ -1,57 +1,14 @@
-import { tool } from "@opencode-ai/plugin"
-import { config } from "./config.js"
-import { auth } from "./auth.js"
-import { providerModels } from "./provider.js"
-import { usage } from "./usage.js"
-import { refresh } from "./refresh.js"
-import { checkin } from "./checkin.js"
-import { convert } from "./convert.js"
-import { createToken, listTokens, deleteToken, getToken } from "./token.js"
+// 麦块云（minekuai.cn）订阅插件入口。
+// 模型元数据（limit.context / limit.output / tool_call / cost / free）在 config.js 声明。
+import { PROVIDER, config } from "./config.js"
+import { createAuth } from "./auth.js"
+import { models } from "./provider.js"
 
 export default {
-  id: "minekuai",
-  name: "麦块云",
-  server: async (input, options) => {
-    switch (input.type) {
-      case "config":
-        return config()
-      case "auth":
-        return auth(input, options)
-      case "provider.models":
-        return providerModels()
-      case "usage":
-        return usage()
-      case "refresh":
-        return refresh()
-      case "checkin":
-        return checkin()
-      case "convert":
-        return convert()
-      default:
-        return { error: "unknown hook" }
-    }
-  },
-  tool: {
-    balance: tool({
-      description: "查余额",
-      args: {},
-      async execute() {
-        return { content: [] }
-      },
-    }),
-    checkin: tool({
-      description: "每日签到",
-      args: {},
-      async execute() {
-        return { content: [] }
-      },
-    }),
-    convert: tool({
-      description: "兑换额度",
-      args: {},
-      async execute() {
-        return { content: [] }
-      },
-    }),
-  },
+  id: PROVIDER,
+  server: async () => ({
+    config,
+    auth: createAuth(),
+    provider: { id: PROVIDER, models },
+  }),
 }

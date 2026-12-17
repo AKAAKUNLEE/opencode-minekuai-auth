@@ -1,105 +1,99 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs"
-import { dirname, join } from "path"
-import { fileURLToPath } from "url"
+// 登录：可直接粘贴网页创建的 API Key，也可用手机号（验证码 / 密码）登录后自动创建 Key。
+import { API_BASE, UA, login } from "./api.js"
+import { PROVIDER } from "./config.js"
+import { action } from "./actions.js"
+import { checkin } from "./checkin.js"
+import { usage } from "./usage.js"
+import { createApiKey } from "./token.js"
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
+const phonePrompt = {
+  type: "text",
+  key: "phone",
+  message: "手机号（11 位）",
+  placeholder: "13800138000",
+  validate: (value) => (/^1\d{10}$/.test(String(value ?? "").trim()) ? null : "请填写 11 位手机号"),
+}
 
-const AUTH_FILE = join(__dirname, ".auth.json")
+const codePrompt = {
+  type: "text",
+  key: "code",
+  message: "短信验证码",
+  placeholder: "6 位数字",
+  validate: (value) => (/^\d{4,8}$/.test(String(value ?? "").trim()) ? null : "请填写短信里的验证码"),
+}
 
-const ensureAuthDir = () => {
-  const dir = dirname(AUTH_FILE)
-  if (!existsSync(dir)) {
-    mkdirSync(dir, { recursive: true })
+const passwordPrompt = {
+  type: "password",
+  key: "password",
+  message: "登录密码",
+}
+
+async function signIn(inputs, context) {
+  const phone = String((inputs && inputs.phone) ?? "").trim()
+  if (!/^1\d{10}$/.test(phone)) return { type: "failed", error: "请填写 11 位手机号" }
+  const password = inputs && inputs.password
+  const smsCode = inputs && inputs.code
+  if (!password && !String(smsCode ?? "").trim()) return { type: "failed", error: "请填写短信验证码" }
+
+  try {
+    const session = await login({ phone, smsCode, password, signal: context && context.signal })
+    const created = await createApiKey(session.token, context && context.signal)
+    return {
+      type: "success",
+      key: created.key,
+      metadata: {
+        phone,
+        webToken: session.token,
+        expiresAt: session.expiresAt,
+        keyId: created.id,
+        keyName: created.name,
+      },
+    }
+  } catch (error) {
+    if (error && error.signIn === "expired") {
+      return { type: "failed", error: "登录已失效，请重新登录" }
+    }
+    return {
+      type: "failed",
+      error: (error && error.message) || "登录失败，请稍后重试；也可在网页创建 API Key 后改用 API Key 方式登录",
+    }
   }
 }
 
-export const auth = async (input, options) => {
-  const { magpie } = input
+export function createAuth() {
+  return {
+    provider: PROVIDER,
+    methods: [
+      {
+        type: "api",
+        label: "麦块云 API Key",
+        placeholder: "在网页「API 密钥」页创建，形如 sk-…",
+      },
+      {
+        type: "api",
+        keyless: true,
+        label: "手机号 + 短信验证码（自动创建 Key）",
+        prompts: [phonePrompt, codePrompt],
+        authorize: signIn,
+      },
+      {
+        type: "api",
+        keyless: true,
+        label: "手机号 + 密码（自动创建 Key）",
+        prompts: [phonePrompt, passwordPrompt],
+        authorize: signIn,
+      },
+    ],
 
-  switch (input.action) {
-    case "login": {
-      const { phone, code } = magpie.option
-      const response = await fetch("https://minekuai.cn/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ phone, code }),
-      })
+    // 每个账号运行一次；只注入 Key，不改写 method/body/signal。
+    async loader(getAuth) {
+      const auth = await getAuth()
+      if (!auth || !auth.key) return {}
+      return { baseURL: API_BASE, apiKey: auth.key, headers: { "user-agent": UA } }
+    },
 
-      if (!response.ok) {
-        const error = await response.text()
-        return {
-          error,
-          message: "登录失败，请检查手机号和验证码",
-        }
-      }
-
-      const data = await response.json()
-      ensureAuthDir()
-
-      const authData = {
-        token: data.token,
-        phone: data.user_info.phone,
-        level: data.user_info.level,
-        fish_balance: data.user_info.fish_balance,
-        created_at: new Date().toISOString(),
-        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-      }
-
-      writeFileSync(AUTH_FILE, JSON.stringify(authData, null, 2))
-
-      return {
-        success: true,
-        message: "登录成功",
-        user_info: data.user_info,
-      }
-    }
-
-    case "logout": {
-      if (existsSync(AUTH_FILE)) {
-        writeFileSync(AUTH_FILE, JSON.stringify({}))
-      }
-      return {
-        success: true,
-        message: "已退出登录",
-      }
-    }
-
-    case "status": {
-      if (!existsSync(AUTH_FILE)) {
-        return {
-          authenticated: false,
-          message: "未登录",
-        }
-      }
-
-      const authData = JSON.parse(readFileSync(AUTH_FILE, "utf-8"))
-      const now = new Date()
-      const expiresAt = new Date(authData.expires_at)
-
-      if (now > expiresAt) {
-        return {
-          authenticated: false,
-          message: "Token 已过期，请重新登录",
-          token_expired: true,
-        }
-      }
-
-      return {
-        authenticated: true,
-        phone: authData.phone,
-        level: authData.level,
-        fish_balance: authData.fish_balance,
-        token_expired: false,
-      }
-    }
-
-    default:
-      return {
-        error: "unknown action",
-        message: "未知操作",
-      }
+    usage,
+    checkin,
+    action,
   }
 }
